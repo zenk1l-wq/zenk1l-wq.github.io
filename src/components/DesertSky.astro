@@ -1,0 +1,44 @@
+---
+// Desert backdrop for the DeepDrill page: dusk sky, low sun, dune silhouettes and drifting sand.
+// Replaces the starfield on this page only. Fixed behind all content.
+---
+
+<div class="desert" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <svg class="dunes" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path class="d1" d="M0 190 C 180 130 320 150 470 175 S 760 120 930 150 S 1240 190 1440 140 L1440 320 L0 320 Z" />
+    <path class="d2" d="M0 240 C 220 190 380 215 560 235 S 900 185 1080 215 S 1320 250 1440 220 L1440 320 L0 320 Z" />
+    <path class="d3" d="M0 285 C 260 255 470 270 700 282 S 1100 255 1440 275 L1440 320 L0 320 Z" />
+  </svg>
+  <canvas id="sand"></canvas>
+</div>
+
+<script>
+  import { startSand } from '../scripts/sand';
+  const c = document.getElementById('sand');
+  if (c instanceof HTMLCanvasElement) startSand(c);
+</script>
+
+<style>
+  .desert { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .sky {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, #120A0A 0%, #1A100B 38%, #3A1E12 72%, #6B3519 88%, #8A4A22 100%);
+  }
+  .sun {
+    position: absolute; left: 72%; bottom: 13%; width: 46vmin; height: 46vmin; translate: -50% 50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 150, .55) 0, rgba(242, 166, 90, .28) 14%, rgba(242, 120, 60, .08) 38%, transparent 66%);
+  }
+  .dunes { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh; min-height: 160px; }
+  .d1 { fill: #2E1910; }
+  .d2 { fill: #22130C; }
+  .d3 { fill: #170D08; }
+  #sand { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (max-width: 767px) {
+    .sun { left: 50%; bottom: 10%; width: 70vmin; height: 70vmin; }
+    .dunes { height: 22vh; }
+  }
+</style>

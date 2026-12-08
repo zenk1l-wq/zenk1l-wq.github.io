@@ -1,0 +1,26 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/sections/Hero.astro';
+import Origin from '../components/sections/Origin.astro';
+import Trajectory from '../components/sections/Trajectory.astro';
+import Planets from '../components/sections/Planets.astro';
+import Orbit from '../components/sections/Orbit.astro';
+import Signal from '../components/sections/Signal.astro';
+import Rail from '../components/Rail.astro';
+
+const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Profile entry "main" missing');
+const p = profile.data;
+const [firstName, ...rest] = p.name.split(' ');
+---
+
+<Base>
+  <Rail />
+  <Hero firstName={firstName} lastName={rest.join(' ')} role={p.role} pitch={p.pitch} location={p.location} />
+  <Origin />
+  <Trajectory />
+  <Planets />
+  <Orbit skills={p.skills} />
+  <Signal email={p.email} linkedin={p.linkedin} github={p.github} />
+</Base>

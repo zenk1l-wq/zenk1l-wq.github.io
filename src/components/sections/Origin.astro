@@ -1,0 +1,39 @@
+---
+---
+
+<section class="block" id="about" aria-labelledby="about-title">
+  <div class="section-head" data-reveal>
+    <span class="label"><b>01</b> · Origin</span>
+    <h2 id="about-title">Problem first, then the tech.</h2>
+  </div>
+  <div class="about">
+    <p class="quote" data-reveal>I don't think AI is the answer to every problem. But <em>not understanding what tech can do</em> limits how we see one.</p>
+    <div class="about-text" data-reveal style="--d:1">
+      <p>I'm a Computer Science (AI) graduate who likes <em>turning slow, repetitive processes into something better</em>. Understand the problem first, then pick the tech that fits.</p>
+      <p>I like learning. AI keeps me curious, because <em>a small change can completely change the result</em>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Layout A: the quote leads at full size; the two About paragraphs sit below it,
+     smaller, sharing its left and right edges, so the reading order is statement first, then detail. */
+  .about { display: grid; gap: 32px; }
+  .quote {
+    font: 400 clamp(25px, 2.85vw, 39px)/1.22 var(--font-mono); letter-spacing: -0.01em;
+    color: var(--head); margin: 0; max-width: none; text-wrap: pretty;
+  }
+  .about-text p {
+    font: 400 clamp(16px, 1.25vw, 18px)/1.7 var(--font-mono);
+    color: var(--head); margin: 0; max-width: none;
+  }
+  .quote em, .about-text em { font-style: normal; color: var(--accent); }
+  .about-text p + p { margin-top: 1em; }
+  @media (min-width: 861px) {
+    .about { gap: clamp(36px, 4vw, 56px); }
+    .about-text {
+      display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px);
+    }
+    .about-text p + p { margin-top: 0; }
+  }
+</style>

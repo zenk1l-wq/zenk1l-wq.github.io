@@ -1,0 +1,157 @@
+---
+// Glow menu: idea from "Glow menu" by spoonyvu on 21st.dev (https://21st.dev/@spoonyvu/components/glow-menu),
+// rebuilt without React: each item has an icon, its own glow colour, and flips in 3D on hover.
+const links = [
+  { href: '/#about', id: 'about', label: 'About', color: '#8EF0CF', icon: 'user' },
+  { href: '/#work', id: 'work', label: 'Work', color: '#B9A7FF', icon: 'planet' },
+  { href: '/#signal', id: 'signal', label: 'Contact', color: '#7CC8FF', icon: 'mail' },
+] as const;
+---
+
+<header class="top">
+  <a class="mark" href="/" aria-label="Fareez Daniel, home">fareez<i>.</i></a>
+  <div class="right">
+    <nav aria-label="Main">
+      {links.map((l) => (
+        <a class="item" href={l.href} data-section={l.id} style={`--c:${l.color}`}>
+          <span class="glow" aria-hidden="true"></span>
+          <span class="flip">
+            {[0, 1].map((back) => (
+              <span class:list={['face', back ? 'back' : 'front']} aria-hidden={back ? 'true' : undefined}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  {l.icon === 'user' && <><circle cx="12" cy="8" r="4" /><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" /></>}
+                  {l.icon === 'planet' && <><circle cx="12" cy="12" r="5" /><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-22 12 12)" /></>}
+                  {l.icon === 'mail' && <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>}
+                </svg>
+                {l.label}
+              </span>
+            ))}
+          </span>
+        </a>
+      ))}
+    </nav>
+    <!-- Sound toggle (feature 14): off by default. Hidden until JS runs, since it needs JS. -->
+    <button class="sound" type="button" id="sound-toggle" aria-pressed="false" aria-label="Sound off. Turn sound on" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h3l5-4v14l-5-4H4z" />
+        <path class="waves" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+        <path class="mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  import { startSound } from '../scripts/sound';
+  const btn = document.getElementById('sound-toggle') as HTMLButtonElement | null;
+  if (btn) btn.hidden = false;
+  startSound(btn);
+
+  // Glow menu: light up the item for the section in view (home page only).
+  const items = [...document.querySelectorAll<HTMLAnchorElement>('nav .item')];
+  const sections = items
+    .map((a) => document.getElementById(a.dataset.section!))
+    .filter((el): el is HTMLElement => !!el);
+  if (sections.length) {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        items.forEach((a) => {
+          const on = a.dataset.section === e.target.id;
+          a.classList.toggle('active', on);
+          if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+      }),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  .top {
+    position: fixed; inset: 0 0 auto 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px var(--pad);
+  }
+  /* Fade behind the bar so scrolled text doesn't collide with the mark. */
+  .top::before {
+    content: ''; position: absolute; inset: 0 0 -24px 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--space) 92%, transparent), color-mix(in srgb, var(--space) 60%, transparent) 60%, transparent);
+  }
+  .mark {
+    font: 500 22px/1 var(--font-mono); letter-spacing: var(--tracking-head);
+    color: var(--head); text-decoration: none;
+  }
+  .mark i { font-style: normal; color: var(--accent); }
+  .right { display: flex; align-items: center; gap: 8px; }
+  .sound {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    color: var(--muted); background: color-mix(in srgb, var(--space) 78%, transparent);
+    border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: color .2s, border-color .2s;
+  }
+  .sound[hidden] { display: none; }
+  .sound .waves { display: none; }
+  .sound.on { color: var(--accent); border-color: var(--line-2); }
+  .sound.on .waves { display: inline; }
+  .sound.on .mute { display: none; }
+  @media (hover: hover) { .sound:hover { color: var(--head); } }
+  nav {
+    position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
+    background: color-mix(in srgb, var(--space) 78%, transparent); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8);
+  }
+  /* Soft aurora glow behind the whole bar while it is hovered. */
+  nav::before {
+    content: ''; position: absolute; inset: -10px; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(60% 120% at 50% 50%, rgba(142, 240, 207, .14), rgba(185, 167, 255, .1) 50%, transparent 75%);
+    opacity: 0; transition: opacity .5s var(--ease-out);
+  }
+  .item {
+    position: relative; isolation: isolate; display: block; border-radius: 999px;
+    font: 500 14px/1 var(--font-sans); color: var(--body); text-decoration: none;
+    perspective: 600px;
+  }
+  /* Per-item glow: a radial bloom in the item's colour. */
+  .glow {
+    position: absolute; inset: -2px; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 24%, transparent) 0%, color-mix(in srgb, var(--c) 8%, transparent) 55%, transparent 100%);
+    opacity: 0; transform: scale(.8); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out);
+  }
+  .flip { position: relative; display: block; transform-style: preserve-3d; }
+  .face {
+    display: flex; align-items: center; gap: 7px; padding: 11px 10px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    transition: transform .5s var(--ease-out), opacity .5s var(--ease-out);
+    transform-origin: 50% 50% -12px;
+  }
+  .face svg { flex: none; }
+  .back { position: absolute; inset: 0; color: var(--head); transform: rotateX(90deg); opacity: 0; }
+  .back svg { color: var(--c); }
+  .item.active .glow { opacity: .7; transform: scale(1); }
+  .item.active .front { color: var(--head); }
+  .item.active .front svg { color: var(--c); }
+  @media (hover: hover) {
+    nav:hover::before { opacity: 1; }
+    .item:hover .glow { opacity: 1; transform: scale(1.06); }
+    .item:hover .front { transform: rotateX(-90deg); opacity: 0; }
+    .item:hover .back { transform: rotateX(0); opacity: 1; }
+  }
+  .item:focus-visible .glow { opacity: 1; transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .face { transition: none; }
+    .item:hover .front { transform: none; opacity: 1; color: var(--head); }
+    .item:hover .back { display: none; }
+  }
+  /* Small phones: labels only, to keep the bar on one line. */
+  @media (max-width: 419px) { .face svg { display: none; } }
+  @media (min-width: 768px) {
+    .top { padding: 18px var(--pad); }
+    .mark { font-size: 24px; }
+    nav { padding: 6px; }
+    .item { font-size: 15px; }
+    .face { padding: 10px 14px; }
+  }
+</style>

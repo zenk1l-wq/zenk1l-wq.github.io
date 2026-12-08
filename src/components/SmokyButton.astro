@@ -1,0 +1,243 @@
+---
+/**
+ * Smoky button — dark glass pill with WebGL smoke drifting in from the right.
+ * Idea from "Smoky Button" by lran1028 on 21st.dev (https://21st.dev/@lran1028/components/smoky-button),
+ * rebuilt without React and recoloured for this site's theme.
+ *
+ * Readability: the smoke fades to fully transparent on the left half, where the label sits,
+ * and the smoke colours are kept dark (deep mint, violet, night blue) so the light label
+ * always reads against it. No WebGL or reduced motion: a still CSS gradient / single frame.
+ */
+interface Props {
+  href?: string;              // a link; leave out for a real <button>
+  as?: 'span';                // visual only, e.g. inside a card that is already a link
+  type?: 'button' | 'submit';
+  tone?: 'mint' | 'violet' | 'sky';   // smoke colours, all from the site palette
+  icon?: 'mail' | 'linkedin' | 'github';
+  arrow?: boolean;            // trailing arrow (default on)
+  compact?: boolean;          // no minimum width (small buttons)
+  [key: string]: unknown;
+}
+const { href, as, type = 'button', tone = 'mint', icon, arrow = true, compact = false, class: cls, ...rest } = Astro.props;
+
+// Smoke colours per tone: [primary, secondary, shadow]. Kept dark so the light label stays readable.
+const smoke = {
+  mint: ['#5FE3BC', '#8F82F5', '#0B1020'],   // bright aurora mint + light violet (main buttons stand out)
+  violet: ['#7B6CF0', '#3E8FD0', '#05070D'], // lavender family
+  sky: ['#3E8FD0', '#2BB58E', '#05070D'],    // calm blue + mint
+}[tone];
+const Tag = href ? 'a' : as === 'span' ? 'span' : 'button';
+---
+
+<Tag
+  class:list={['btn', 'smoky', `tone-${tone}`, { compact }, cls]}
+  href={href}
+  type={href || as ? undefined : type}
+  data-smoke-colors={smoke.join(',')}
+  data-smoke-start={compact ? '0.6' : '0.42'}
+  {...rest}
+>
+  <canvas class="smoky-canvas" aria-hidden="true"></canvas>
+  <span class="smoky-label">
+    {icon && <span class="smoky-icon" aria-hidden="true" style={`--icon:url(/logos/${icon}.svg)`}></span>}
+    <slot />
+  </span>
+  {arrow && <span class="smoky-arrow" aria-hidden="true">→</span>}
+</Tag>
+
+<style>
+  .smoky {
+    --tone: var(--accent); --fallback: rgba(95, 227, 188, .4);
+    position: relative; isolation: isolate; overflow: hidden; cursor: pointer;
+    min-width: 236px; justify-content: space-between; padding: 0 12px 0 26px;
+    color: var(--head);
+    background:
+      linear-gradient(100deg, transparent 45%, var(--fallback) 78%, rgba(111, 98, 224, .35)), /* no-WebGL smoke */
+      rgba(10, 14, 24, .78);
+    border-color: transparent; /* the ring is drawn by ::after (shiny border) */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 30px -12px color-mix(in srgb, var(--tone) 45%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .tone-violet { --tone: #B9A7FF; --fallback: rgba(123, 108, 240, .38); }
+  .tone-sky { --tone: #7CC8FF; --fallback: rgba(62, 143, 208, .38); }
+  .smoky.compact { min-width: 0; padding: 0 14px 0 20px; gap: 12px; }
+  .smoky.gl { background: rgba(10, 14, 24, .78); } /* WebGL running: drop the CSS fallback */
+  .smoky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .smoky-label { position: relative; display: inline-flex; align-items: center; gap: 10px; text-shadow: 0 1px 10px rgba(6, 8, 15, .9); }
+  /* Soft dark fade behind the label: keeps the text readable (4.5:1+) even where bright smoke drifts under it. */
+  .smoky-label::before {
+    content: ''; position: absolute; inset: -14px -22px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(6, 8, 15, .8), rgba(6, 8, 15, .45) 60%, transparent);
+  }
+  .smoky-icon {
+    width: 18px; height: 18px; flex: none; background: var(--tone);
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  .smoky-arrow {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none;
+    background: rgba(6, 8, 15, .7); /* dark disc: the arrow stays readable on bright smoke */
+    color: var(--tone); font-family: var(--font-mono);
+    transition: transform .25s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .smoky:hover .smoky-arrow { transform: translateX(4px); }
+  }
+  @media print { .smoky-canvas { display: none; } }
+
+  /* Shiny border: a glint of light travels around the edge.
+     Idea from "Shiny Borders Button" on 21st.dev (https://21st.dev/@muhammad-binsalman/components/shiny-borders-button),
+     rebuilt in CSS: a rotating conic gradient, masked down to a thin ring. */
+  @property --shine-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .smoky::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1.5px;
+    background:
+      conic-gradient(from var(--shine-angle),
+        transparent 0deg 250deg,
+        color-mix(in srgb, var(--tone) 60%, transparent) 290deg,
+        #fff 320deg,
+        color-mix(in srgb, var(--tone) 60%, transparent) 345deg,
+        transparent 360deg),
+      color-mix(in srgb, var(--tone) 32%, transparent); /* faint base ring under the glint */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: shine 4.5s linear infinite;
+  }
+  @keyframes shine { to { --shine-angle: 360deg; } }
+  @media (hover: hover) {
+    .smoky:hover::after { animation-duration: 1.8s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .smoky::after { animation: none; --shine-angle: 200deg; }
+  }
+</style>
+
+<script>
+  const VERT = `attribute vec2 aPosition; void main(){ gl_Position = vec4(aPosition, 0.0, 1.0); }`;
+
+  // Fragment shader from the original component; only the final alpha mask is tightened
+  // (smoke starts later and stays off the label).
+  const FRAG = `
+  precision mediump float;
+  uniform vec2 uResolution; uniform float uTime; uniform float uStart; uniform vec3 uPrimary; uniform vec3 uSecondary; uniform vec3 uShadow;
+  float random(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  float noise(vec2 p){
+    vec2 c = floor(p); vec2 o = fract(p);
+    float a = random(c), b = random(c + vec2(1.0, 0.0)), d0 = random(c + vec2(0.0, 1.0)), d = random(c + vec2(1.0, 1.0));
+    vec2 u = o * o * (3.0 - 2.0 * o);
+    return mix(a, b, u.x) + (d0 - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+  }
+  float fbm(vec2 p){
+    float v = 0.0; float amp = 0.5; mat2 r = mat2(0.8776, 0.4794, -0.4794, 0.8776);
+    for (int i = 0; i < 6; i++){ v += amp * noise(p); p = r * p * 2.04 + vec2(13.7, 9.2); amp *= 0.5; }
+    return v;
+  }
+  void main(){
+    vec2 uv = gl_FragCoord.xy / uResolution.xy;
+    vec2 pos = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
+    float t = uTime * 0.58;
+    vec2 s = pos;
+    s.y += 0.20 * sin(pos.x * 1.55 - t * 1.8) + 0.11 * sin(pos.x * 3.2 + t * 1.35);
+    s.x += 0.06 * sin(pos.y * 4.2 - t * 1.1);
+    vec2 warp = vec2(fbm(s * 1.15 + vec2(t * 0.28, -t * 0.17)), fbm(s * 1.05 + vec2(4.8, 1.3) - vec2(t * 0.18, t * 0.22)));
+    vec2 cur = s + (warp - 0.5) * 0.82;
+    float body = fbm(cur * 1.35 + vec2(-t * 0.24, t * 0.14));
+    float detail = fbm(cur * 2.7 + vec2(t * 0.31, -t * 0.27));
+    float pP = fbm(cur * 1.20 + vec2(-t * 0.38, t * 0.18));
+    float sP = fbm(cur * 1.10 + vec2(t * 0.26, -t * 0.32) + vec2(7.2, 3.6));
+    float hP = fbm(cur * 1.45 + vec2(-t * 0.18, t * 0.42) + vec2(2.4, 8.1));
+    float flowA = cur.y * 6.8 + cur.x * 1.35 + (warp.x - warp.y) * 5.2;
+    float flowB = cur.y * 5.4 - cur.x * 2.1 + (warp.x + warp.y) * 3.5;
+    float rA = smoothstep(0.08, 0.92, 0.5 + 0.5 * sin(flowA - t * 2.75));
+    float rB = smoothstep(0.08, 0.92, 0.5 + 0.5 * sin(flowB + t * 2.35 + 2.1));
+    float rH = smoothstep(0.12, 0.88, 0.5 + 0.5 * sin(flowA * 0.78 - flowB * 0.22 - t * 3.25 + 4.2));
+    float wP = smoothstep(0.27, 0.76, pP + 0.24 * body) * (0.20 + 1.08 * rA);
+    float wS = smoothstep(0.26, 0.74, sP + 0.22 * body) * (0.22 + 1.04 * rB + 0.12 * detail);
+    float wH = 0.16 + smoothstep(0.32, 0.80, hP + 0.14 * body) * (0.22 + 0.86 * rH);
+    vec3 col = (uPrimary * wP + uSecondary * wS + uShadow * wH) / max(wP + wS + wH, 0.001);
+    float depth = smoothstep(0.15, 0.88, body * 0.78 + detail * 0.30);
+    col *= 0.65 + depth * 0.62;
+    col = mix(col, uShadow, smoothstep(0.46, 0.80, hP + 0.10 * body + 0.16 * rH) * (0.12 + 0.42 * rH));
+    float sheen = pow(0.5 + 0.5 * sin(flowA * 1.22 - t * 3.2 + detail * 2.0), 6.0);
+    col += mix(uSecondary, uPrimary, rA) * sheen * (0.10 + 0.16 * depth);
+    float feather = uv.x + 0.10 * (body - 0.5) + 0.04 * sin(cur.y * 3.0 - t * 1.4);
+    float alpha = smoothstep(uStart, uStart + 0.5, feather);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha);
+  }`;
+
+  const hex = (h: string): [number, number, number] => {
+    const n = parseInt(h.replace('#', ''), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  };
+
+  function start(btn: HTMLElement) {
+    const canvas = btn.querySelector<HTMLCanvasElement>('.smoky-canvas');
+    if (!canvas || btn.dataset.smoke) return;
+    btn.dataset.smoke = '1';
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
+    if (!gl) return; // CSS gradient fallback stays
+    const COLORS = (btn.dataset.smokeColors ?? '#2BB58E,#6F62E0,#05070D').split(',').map(hex);
+
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPosition');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    const uRes = gl.getUniformLocation(prog, 'uResolution');
+    const uTime = gl.getUniformLocation(prog, 'uTime');
+    gl.uniform3f(gl.getUniformLocation(prog, 'uPrimary'), ...COLORS[0]);
+    gl.uniform3f(gl.getUniformLocation(prog, 'uSecondary'), ...COLORS[1]);
+    gl.uniform3f(gl.getUniformLocation(prog, 'uShadow'), ...COLORS[2]);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uStart'), parseFloat(btn.dataset.smokeStart ?? '0.42'));
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t = 6;
+    const draw = () => { gl.uniform1f(uTime, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const resize = () => {
+      const r = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth * r));
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight * r));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+    };
+    new ResizeObserver(() => { resize(); if (still) draw(); }).observe(btn);
+    resize();
+    btn.classList.add('gl');
+
+    // Smoke time runs faster while hovered, eased so it never jumps.
+    let speed = 1, target = 1, last = performance.now(), frame = 0, visible = true;
+    const loop = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      speed += (target - speed) * Math.min(dt * 4, 1);
+      t += dt * speed;
+      draw();
+      frame = requestAnimationFrame(loop);
+    };
+    const run = () => { if (!frame && visible && !still) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+
+    if (still) { draw(); return; }
+    btn.addEventListener('pointerenter', () => { target = 2.4; });
+    btn.addEventListener('pointerleave', () => { target = 1; });
+    btn.addEventListener('focus', () => { target = 2.4; });
+    btn.addEventListener('blur', () => { target = 1; });
+    // Only animate while on screen and the tab is visible.
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? run() : stop(); }).observe(btn);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+  }
+
+  const init = () => document.querySelectorAll<HTMLElement>('.smoky').forEach(start);
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

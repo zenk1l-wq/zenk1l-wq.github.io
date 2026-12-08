@@ -1,0 +1,236 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { Image, getImage } from 'astro:assets';
+import DeepDrillRig, { type Chapter } from '../../components/rig/DeepDrillRig';
+import DeepDrillShowcase from '../../components/DeepDrillShowcase.astro';
+import BedBoardShowcase from '../../components/BedBoardShowcase.astro';
+import WorldMapBg from '../../components/WorldMapBg.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const isDeepDrill = project.id === 'deepdrill';
+// Full-size cover, opened when the screenshot is clicked.
+const coverFull = d.cover && !isDeepDrill ? await getImage({ src: d.cover, width: d.cover.width, format: 'webp' }) : null;
+// Body section numbers (01, 02, ...), skipping "Why it matters" when a project has no benefits.
+const order = ['problem', ...(d.benefits?.length ? ['why'] : []), 'built', 'result', 'tools'];
+const num = (id: string) => String(order.indexOf(id) + 1).padStart(2, '0');
+
+// Rig layer story (DeepDrill page): one chapter per rock layer, top to bottom, built from the content file.
+// The page body below repeats this content in full, so the rig captions can stay short.
+const result = (needle: string) => d.results.find((r) => r.includes(needle)) ?? '';
+const story: Chapter[] = isDeepDrill ? [
+  { kicker: 'The problem', title: 'Cuttings that stay down get pipe stuck.',
+    body: 'DeepDrill flags critical hole-cleaning conditions while the well is drilled, in real time, from field telemetry.' },
+  { kicker: 'The data', title: 'Live sensor streams, no peeking ahead.',
+    body: 'An event-aware ingestion pipeline and validation schema stop future readings leaking into training.' },
+  { kicker: 'The model', title: 'Seven classes, from Normal to Stuck Pipe.',
+    body: 'An XGBoost classifier tuned with precision-recall and confusion-matrix analysis. SHAP shows which sensor drove each call.' },
+  { kicker: 'The results', title: `${result('test').split(' ')[0]} of functional tests passed.`,
+    body: `User acceptance testing scored ${result('UAT').replace('UAT ', '')}. Built end to end in ${d.tools.slice(0, 4).join(', ')} and more.` },
+  { kicker: 'Target depth', title: 'Reached TD. Now see it run.', body: 'A narrated walkthrough of the live platform, then two screens up close.',
+    href: '#demo', linkLabel: 'Watch the demo' },
+] : [];
+import SmokyButton from '../../components/SmokyButton.astro';
+---
+
+<Base title={`${d.title}: ${d.subtitle} | Fareez Daniel`} description={d.summary} theme={isDeepDrill ? 'desert' : project.id === 'bedboard' ? 'ward' : 'space'}>
+  <article style={`--p1:${d.planet.light}; --p2:${d.planet.dark}`}>
+    <header class="intro">
+      {d.backdrop === 'worldmap' && <WorldMapBg />}
+      <a class="back label" href="/#work"><span aria-hidden="true">←</span> All planets</a>
+      <span class="label">Project · {d.context} · {d.date}</span>
+      <h1 style={`view-transition-name: title-${project.id}`}>{d.title}</h1>
+      <p class="lead">{d.subtitle}</p>
+      {d.hook && <p class="hook">{d.hook}</p>}
+      {d.facts.length > 0 && (
+        <dl class="facts">
+          {d.facts.map((f) => (
+            <div class="stat">
+              <dt class="label">{f.label}</dt>
+              <dd><b>{f.value}</b></dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </header>
+
+    <!-- DeepDrill: 3D drilling rig (React Three Fiber island), loaded only when it scrolls into view.
+         The sphere poster underneath shows until it loads, and stays if WebGL or JS is unavailable. -->
+    {isDeepDrill ? (
+      <div class="dive-track">
+      <div class="stage stage-rig" id="rig">
+        <div class="sphere" aria-hidden="true" style={`view-transition-name: planet-${project.id}`}></div>
+        <DeepDrillRig client:visible theme="desert" story={story} />
+      </div>
+      </div>
+    ) : d.cover ? (
+      <figure class="cover">
+        <div class="mini-planet" aria-hidden="true" style={`view-transition-name: planet-${project.id}`}></div>
+        <a href={coverFull?.src} target="_blank" rel="noopener" aria-label="Open the full-size screenshot">
+          <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 960, 1280, d.cover.width]} sizes="(min-width: 1080px) 1032px, 100vw" loading="eager" />
+        </a>
+        {d.coverCaption && <figcaption>{d.coverCaption}</figcaption>}
+      </figure>
+    ) : (
+      <div class="stage" aria-hidden="true">
+        <div class="sphere" style={`view-transition-name: planet-${project.id}`}></div>
+        <span class="label note">Project picture goes here</span>
+      </div>
+    )}
+
+    {isDeepDrill && <DeepDrillShowcase />}
+    {project.id === 'bedboard' && <BedBoardShowcase />}
+
+    <div class="body">
+      <section data-reveal aria-labelledby="problem">
+        <h2 id="problem" class="label"><b>{num('problem')}</b> · The problem</h2>
+        <p class="lead-text">{d.problem}</p>
+      </section>
+      {d.benefits && d.benefits.length > 0 && (
+        <section data-reveal aria-labelledby="why">
+          <h2 id="why" class="label"><b>{num('why')}</b> · Why it matters</h2>
+          <ul class="benefits">{d.benefits.map((b) => <li>{b}</li>)}</ul>
+        </section>
+      )}
+      <section data-reveal aria-labelledby="built">
+        <h2 id="built" class="label"><b>{num('built')}</b> · {d.builtTitle ?? 'What I built'}</h2>
+        {d.role && (
+          <p class="role"><strong>{d.role.title}</strong><span>{d.role.org} · {d.role.dates}</span></p>
+        )}
+        <ul>{d.built.map((b) => <li>{b}</li>)}</ul>
+      </section>
+      <section data-reveal aria-labelledby="result">
+        <h2 id="result" class="label"><b>{num('result')}</b> · Result</h2>
+        <ul>{d.results.map((r) => <li>{r}</li>)}</ul>
+      </section>
+      <section data-reveal aria-labelledby="tools">
+        <h2 id="tools" class="label"><b>{num('tools')}</b> · Tools</h2>
+        <ul class="tags">{d.tools.map((t) => <li class="chip">{t}</li>)}</ul>
+      </section>
+      <div class="prose"><Content /></div>
+      <SmokyButton href="/#work" tone="violet" arrow={false} compact><span aria-hidden="true">←</span> Back to all planets</SmokyButton>
+    </div>
+  </article>
+</Base>
+
+<style>
+  /* overflow-x: clip keeps wide backdrops (world map) from causing sideways scroll; unlike hidden, it keeps sticky working */
+  article { max-width: 1080px; margin: 0 auto; padding: 112px var(--pad) clamp(88px, 12vw, 140px); overflow-x: clip; }
+  .intro { display: flex; flex-direction: column; gap: 14px; position: relative; isolation: isolate; }
+  .back { text-decoration: none; margin-bottom: 18px; color: var(--muted); }
+  @media (hover: hover) { .back:hover { color: var(--accent); } }
+  h1 { margin-top: 4px; }
+  .lead { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--head); margin: 0; }
+  .hook {
+    margin: 10px 0 0; max-width: 22ch; font: 500 clamp(26px, 3.4vw, 40px)/1.1 var(--font-mono);
+    letter-spacing: -0.035em; color: var(--accent);
+  }
+  .facts { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 18px 0 0; }
+  .facts .stat { display: flex; flex-direction: column-reverse; }
+  .facts dd { margin: 0; }
+  .stage {
+    position: relative; margin: clamp(40px, 6vw, 72px) 0; height: clamp(240px, 45vw, 440px);
+    border-radius: 24px; border: 1px solid var(--line); overflow: hidden;
+    background: radial-gradient(100% 90% at 70% 40%, rgba(196, 215, 242, .06), transparent 60%), var(--panel);
+  }
+  .stage .sphere {
+    position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; max-width: 180px; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, var(--p1), var(--p2) 55%, var(--space) 100%);
+    box-shadow: inset -18px -20px 34px rgba(0, 0, 0, .55);
+  }
+  .note { position: absolute; left: 16px; bottom: 14px; }
+  /* Project screenshot (cover) in place of the planet stage. */
+  .cover {
+    position: relative; margin: clamp(40px, 6vw, 72px) 0; display: grid; gap: 12px;
+    padding: clamp(8px, 1.2vw, 12px); border-radius: 24px; border: 1px solid var(--line-2); background: var(--panel);
+  }
+  .cover :global(img) { display: block; width: 100%; height: auto; border-radius: 14px; background: #fff; }
+  .cover a { display: block; border-radius: 14px; }
+  .cover a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) { .cover a { cursor: zoom-in; } }
+  .cover figcaption { padding: 0 6px 4px; font-size: var(--text-small); color: var(--muted); max-width: var(--measure); }
+  .mini-planet {
+    position: absolute; z-index: 1; top: -22px; right: 28px; width: 56px; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, var(--p1), var(--p2) 55%, var(--space) 100%);
+    box-shadow: inset -8px -9px 16px rgba(0, 0, 0, .55), 0 0 0 6px var(--space);
+  }
+
+  /* Rig island (React markup has no scoped attributes, so these are :global under .stage-rig) */
+  /* Scroll dive: the stage sticks below the header while the track scrolls past (bit drills down).
+     Only with motion on (html.js-motion); otherwise no tall track and the stage sits in the flow. */
+  .dive-track { position: relative; margin: clamp(40px, 6vw, 72px) 0; }
+  .stage-rig { margin: 0; height: clamp(380px, 70vw, 620px); }
+  :global(.js-motion) .dive-track { height: calc(min(620px, 100svh - 120px) + 260svh); }
+  :global(.js-motion) .stage-rig { position: sticky; top: 88px; height: min(620px, 100svh - 120px); min-height: 360px; }
+  .stage-rig :global(.rig) { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .stage-rig :global(.rig:active) { cursor: grabbing; }
+  .stage-rig :global(.rig canvas) { display: block; }
+  .stage-rig :global(.readout) {
+    position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: flex-end;
+    gap: 2px; line-height: 1.6; pointer-events: none;
+  }
+  .stage-rig :global(.readout b) { color: var(--accent); font-weight: 400; }
+  .stage-rig :global(.hint) { position: absolute; left: 16px; bottom: 14px; pointer-events: none; }
+  @media (max-width: 480px) {
+    .stage-rig :global(.readout span:first-child) { display: none; }
+  }
+
+  /* Layer story: one caption per rock layer while the bit drills (React markup, so :global). */
+  .stage-rig :global(.story) {
+    position: absolute; z-index: 3; left: 16px; top: 50%; translate: 0 -50%;
+    width: min(330px, 40%); display: grid; cursor: auto;
+  }
+  .stage-rig :global(.chapter) {
+    grid-area: 2 / 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 18px;
+    background: color-mix(in srgb, var(--space) 86%, transparent); border: 1px solid var(--line-2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    opacity: 0; transform: translateY(10px); visibility: hidden;
+    transition: opacity .35s var(--ease-out), transform .35s var(--ease-out), visibility 0s linear .35s;
+  }
+  .stage-rig :global(.chapter.on) {
+    opacity: 1; transform: none; visibility: visible;
+    transition: opacity .35s var(--ease-out) .05s, transform .35s var(--ease-out) .05s, visibility 0s;
+  }
+  .stage-rig :global(.chapter h3) { font-size: clamp(19px, 2vw, 23px); line-height: 1.15; }
+  .stage-rig :global(.chapter p) { margin: 0; font-size: var(--text-small); line-height: 1.55; }
+  .stage-rig :global(.chapter .go) { font-weight: 600; color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+  .stage-rig :global(.ticks) { grid-area: 1 / 1; display: flex; gap: 6px; list-style: none; margin: 0 0 10px 4px; padding: 0; }
+  .stage-rig :global(.ticks li) { margin: 0; width: 18px; height: 3px; border-radius: 2px; background: var(--line-2); transition: background-color .3s; }
+  .stage-rig :global(.ticks li.done) { background: var(--accent); }
+  /* Phone: the caption sits along the bottom of the stage; the hint moves out of its way. */
+  @media (max-width: 759px) {
+    .stage-rig :global(.story) { left: 12px; right: 12px; top: auto; bottom: 12px; translate: none; width: auto; }
+    .stage-rig :global(.chapter) { padding: 14px 16px; gap: 6px; }
+    .stage-rig :global(.chapter h3) { font-size: 18px; }
+    .stage-rig :global(.chapter p) { font-size: 13.5px; line-height: 1.5; }
+    .stage-rig :global(.ticks) { margin-bottom: 8px; }
+    .stage-rig :global(.hint) { display: none; }
+  }
+  .body { display: grid; gap: 44px; max-width: 46rem; }
+  .body section { display: grid; gap: 12px; }
+  .body h2 { font-size: var(--text-label); letter-spacing: var(--tracking-label); font-weight: 400; color: var(--muted); }
+  .lead-text { font-size: var(--text-lead); line-height: var(--leading-lead); color: var(--head); margin: 0; }
+  ul { list-style: disc; margin: 0; padding-left: 1.1em; }
+  li { margin-top: 6px; max-width: var(--measure); }
+  li::marker { color: var(--muted); }
+  .role { margin: 0; display: grid; gap: 2px; }
+  .role strong { font-weight: 500; color: var(--head); font-size: var(--text-lead); line-height: 1.3; }
+  .role span { color: var(--muted); font-size: var(--text-small); }
+  .benefits { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .benefits li { display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line);
+    font-size: var(--text-lead); line-height: 1.35; color: var(--head); }
+  .benefits li:last-child { border-bottom: 0; }
+  .benefits li::before { content: '→'; flex: none; color: var(--accent); font-family: var(--font-mono); }
+  .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags li { margin: 0; }
+  .prose:empty { display: none; }
+  article :global(.btn) { justify-self: start; }
+</style>

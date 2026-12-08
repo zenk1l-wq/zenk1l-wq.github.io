@@ -1,0 +1,231 @@
+---
+// "Ask my portfolio" (feature 1), no-key version: answers come only from this site's own content,
+// matched in the browser. No AI model, no API key, nothing sent anywhere.
+// Can be swapped for a real model behind a proxy later; the UI stays the same.
+import { getCollection, getEntry } from 'astro:content';
+
+const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Profile entry "main" missing');
+const p = profile.data;
+const first = p.name.split(' ')[0];
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const exp = p.experience[0];
+const edu = p.education[0];
+const skill = (g: string) => p.skills.find((s) => s.group === g)?.items.join(', ') ?? '';
+
+type Entry = { k: string[]; a: string; link?: { href: string; label: string } };
+const entries: Entry[] = [
+  { k: ['who', 'about', 'yourself', 'introduce', 'fareez', 'daniel', 'name', 'do', 'does', 'role', 'job title'],
+    a: `${p.name} is an ${p.role} based in ${p.location}. In his words: "${p.pitch}"`,
+    link: { href: '/#about', label: 'Read the origin story' } },
+  { k: ['looking', 'open', 'hire', 'hiring', 'available', 'opportunity', 'job', 'role', 'position', 'work with'],
+    a: `${first} is looking for his ${p.lookingFor.charAt(0).toLowerCase() + p.lookingFor.slice(1)}.`,
+    link: { href: '/resume/', label: '30-second version' } },
+  { k: ['contact', 'email', 'reach', 'message', 'talk', 'connect', 'linkedin', 'mail'],
+    a: `Email ${p.email}, or connect on LinkedIn.`,
+    link: { href: p.linkedin, label: 'LinkedIn' } },
+  { k: ['github', 'code', 'repo', 'repository', 'source'],
+    a: `His code lives on GitHub.`, link: { href: p.github, label: 'GitHub' } },
+  { k: ['where is he', 'where does he live', 'where is fareez', 'location', 'based', 'live', 'melaka', 'malacca', 'malaysia', 'country', 'city'],
+    a: `${first} is based in ${p.location}.` },
+  { k: ['education', 'degree', 'study', 'studied', 'university', 'uni', 'graduate', 'apu', 'dmu', 'montfort', 'bsc', 'school', 'course', 'coursework'],
+    a: `${edu.degree} (${edu.dates}): ${edu.institutions.join('; ')}. Coursework: ${edu.coursework.join(', ')}.` },
+  { k: ['experience', 'intern', 'internship', 'infineon', 'worked', 'company', 'career'],
+    a: `${exp.role} at ${exp.company} (${exp.dates}). ${exp.points[0]} ${exp.points[3] ?? ''}`.trim(),
+    link: { href: '/#trajectory', label: 'See the trajectory' } },
+  { k: ['skills', 'skill', 'stack', 'tech', 'technologies', 'tools', 'good at'],
+    a: p.skills.map((s) => `${s.group}: ${s.items.join(', ')}.`).join(' '),
+    link: { href: '/#skills', label: 'See my skills' } },
+  { k: ['language', 'languages', 'python', 'typescript', 'java', 'programming', 'sql'],
+    a: `Languages: ${skill('Languages')}.` },
+  { k: ['ai', 'ml', 'machine', 'learning', 'model', 'models', 'xgboost', 'rag', 'langchain', 'data', 'science'],
+    a: `AI & ML: ${skill('AI & ML')}.` },
+  { k: ['llm', 'llms', 'genai', 'generative', 'prompt', 'prompting', 'openai', 'anthropic', 'gemini', 'chatgpt'],
+    a: `Generative AI & LLMs: ${skill('Generative AI & LLMs')}.` },
+  { k: ['web', 'cloud', 'fastapi', 'react', 'azure', 'frontend', 'backend', 'api'],
+    a: `Web & Cloud: ${skill('Web & Cloud')}.` },
+  { k: ['projects', 'project', 'built', 'build', 'portfolio', 'work'],
+    a: `${projects.length} projects so far: ${projects.map((pr) => `${pr.data.title} (${pr.data.summary.replace(/\.$/, '')})`).join('; ')}.`,
+    link: { href: '/#work', label: 'See the planets' } },
+  ...projects.map((pr) => ({
+    k: [pr.id, pr.data.title.toLowerCase(), ...pr.data.tags.map((t) => t.toLowerCase()),
+      ...(pr.id === 'deepdrill' ? ['drill', 'drilling', 'oil', 'gas', 'fyp', 'final', 'hole', 'cleaning', 'well', 'shap'] : []),
+      ...(pr.id === 'myavailability' ? ['scheduling', 'schedule', 'shift', 'shifts', 'outsystems', 'roster', 'dashboard'] : []),
+      ...(pr.id === 'bedboard' ? ['bed', 'beds', 'hospital', 'emergency', 'ward', 'wards', 'triage', 'moh', 'health', 'healthcare', 'flask'] : [])],
+    a: `${pr.data.title}: ${pr.data.subtitle} (${pr.data.context}, ${pr.data.date}). ${pr.data.problem} Results: ${pr.data.results.join('; ')}. Tools: ${pr.data.tools.join(', ')}.`,
+    link: { href: `/projects/${pr.id}/`, label: `Open ${pr.data.title}` },
+  })),
+  { k: ['resume', 'cv', 'pdf', 'download'],
+    a: `There's a 30-second version on the site and a full PDF resume to download.`,
+    link: { href: p.resumeUrl ?? '/resume/', label: p.resumeUrl ? 'Download Resume' : 'Resume page' } },
+  { k: ['site', 'website', 'built with', 'astro', 'made', 'this page'],
+    a: `This site is built with Astro, React Three Fiber (the 3D rig), GSAP (scroll motion) and Tailwind, hosted on GitHub Pages.` },
+];
+const data = {
+  entries,
+  fallback: `I only know what's on this site, and that one isn't here. Try asking about projects, skills or experience, or email ${p.email}.`,
+  greeting: `Hi! Ask me about ${first}'s projects, skills, experience or how to reach him. I answer only from this site.`,
+};
+const suggestions = ['What does he do?', 'Tell me about DeepDrill', 'What are his skills?', 'How do I contact him?'];
+import SmokyButton from './SmokyButton.astro';
+---
+
+<div class="ask" data-ask hidden>
+  <button class="ask-open" type="button" aria-expanded="false" aria-controls="ask-panel">
+    <span class="dot" aria-hidden="true"></span><span class="txt">Ask my portfolio</span>
+  </button>
+  <section class="ask-panel" id="ask-panel" role="dialog" aria-label="Ask my portfolio" hidden>
+    <header>
+      <div>
+        <span class="label"><b>●</b> Ask my portfolio</span>
+        <p class="note">Answers come only from this site. No AI model, nothing sent anywhere.</p>
+      </div>
+      <button class="ask-close" type="button" aria-label="Close">×</button>
+    </header>
+    <ol class="log" aria-live="polite"></ol>
+    <div class="chips">
+      {suggestions.map((s) => <button type="button" class="chip" data-q={s}>{s}</button>)}
+    </div>
+    <form>
+      <label class="sr-only" for="ask-input">Your question</label>
+      <input id="ask-input" type="text" autocomplete="off" maxlength="200" placeholder="Ask about projects, skills…" />
+      <SmokyButton type="submit" tone="mint" compact>Ask</SmokyButton>
+    </form>
+  </section>
+</div>
+<script type="application/json" id="ask-data" set:html={JSON.stringify(data)} />
+
+<script>
+  type Entry = { k: string[]; a: string; link?: { href: string; label: string } };
+  type Data = { entries: Entry[]; fallback: string; greeting: string };
+
+  const root = document.querySelector<HTMLElement>('[data-ask]');
+  const raw = document.getElementById('ask-data')?.textContent;
+  if (root && raw) {
+    const data: Data = JSON.parse(raw);
+    root.hidden = false; // needs JS
+    const openBtn = root.querySelector<HTMLButtonElement>('.ask-open')!;
+    const panel = root.querySelector<HTMLElement>('.ask-panel')!;
+    const closeBtn = root.querySelector<HTMLButtonElement>('.ask-close')!;
+    const log = root.querySelector<HTMLOListElement>('.log')!;
+    const form = root.querySelector<HTMLFormElement>('form')!;
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const sound = (d: string) => dispatchEvent(new CustomEvent('ui-sound', { detail: d }));
+
+    const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9#+ ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const STOP = new Set(['the', 'a', 'an', 'is', 'are', 'what', 'his', 'he', 'me', 'tell', 'about', 'of', 'to', 'and', 'can', 'you', 'i', 'how', 'in', 'on', 'for', 'does', 'do', 'did', 'has', 'have', 'with', 'your', 'him', 'it', 'this']);
+
+    function answer(q: string): Entry | null {
+      const qs = q.toLowerCase();
+      const ws = words(q);
+      const content = ws.filter((w) => !STOP.has(w));
+      let best: Entry | null = null, bestScore = 0;
+      for (const e of data.entries) {
+        let score = 0;
+        for (const key of e.k) {
+          if (key.includes(' ')) { if (qs.includes(key)) score += 3; continue; }
+          if (content.includes(key)) score += 2;
+          else if (ws.includes(key)) score += 0.5; // a stop word that is also a key ("who", "do")
+          else if (key.length > 4 && content.some((w) => w.startsWith(key.slice(0, 5)))) score += 1;
+        }
+        if (score > bestScore) { bestScore = score; best = e; }
+      }
+      return bestScore >= 1 ? best : null;
+    }
+
+    function add(role: 'you' | 'bot', text: string, link?: Entry['link']) {
+      const li = document.createElement('li');
+      li.className = role;
+      const p = document.createElement('p');
+      p.textContent = text;
+      li.append(p);
+      if (link) {
+        const a = document.createElement('a');
+        a.href = link.href; a.textContent = `${link.label} →`;
+        if (/^https?:/.test(link.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        li.append(a);
+      }
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function ask(q: string) {
+      q = q.trim();
+      if (!q) return;
+      add('you', q);
+      const e = answer(q);
+      setTimeout(() => (e ? add('bot', e.a, e.link) : add('bot', data.fallback)), 180);
+    }
+
+    function setOpen(open: boolean) {
+      panel.hidden = !open;
+      openBtn.setAttribute('aria-expanded', String(open));
+      root!.classList.toggle('is-open', open);
+      if (open) {
+        if (!log.children.length) add('bot', data.greeting);
+        input.focus();
+        sound('open');
+      } else {
+        openBtn.focus();
+        sound('close');
+      }
+    }
+
+    openBtn.setAttribute('data-no-sound', '');
+    closeBtn.setAttribute('data-no-sound', '');
+    openBtn.addEventListener('click', () => setOpen(panel.hidden));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); input.value = ''; });
+    root.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q!)));
+  }
+</script>
+
+<style>
+  .ask { position: fixed; right: 16px; bottom: 16px; z-index: 30; }
+  .ask[hidden] { display: none; }
+  .ask-open {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 16px; border-radius: 999px;
+    font: 600 15px/1 var(--font-sans); color: var(--head); cursor: pointer;
+    background: color-mix(in srgb, var(--space) 82%, transparent); border: 1px solid var(--line-2);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 30px -14px #000;
+  }
+  .ask-open .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .is-open .ask-open { display: none; }
+  @media (hover: hover) { .ask-open:hover { border-color: var(--head); } }
+  @media (max-width: 480px) {
+    .ask-open { padding: 0 16px; }
+    .ask-open .txt { font-size: 14px; }
+  }
+
+  .ask-panel {
+    position: fixed; right: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); max-height: min(560px, calc(100svh - 112px));
+    display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px;
+    background: color-mix(in srgb, var(--space) 94%, transparent); border: 1px solid var(--line-2);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 24px 60px -20px #000;
+  }
+  .ask-panel[hidden] { display: none; }
+  header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .note { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .ask-close {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: none;
+    color: var(--head); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .log { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 80px; }
+  .log :global(li) { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: var(--text-small); line-height: 1.5; }
+  .log :global(li p) { margin: 0; max-width: none; }
+  .log :global(li.bot) { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); color: var(--body); }
+  .log :global(li.you) { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
+  .log :global(li a) { display: inline-block; margin-top: 6px; font-weight: 600; color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips .chip { cursor: pointer; background: none; font-size: 12px; }
+  @media (hover: hover) { .chips .chip:hover { color: var(--head); border-color: var(--line-2); } }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; font: 400 15px var(--font-sans);
+    color: var(--head); background: var(--panel); border: 1px solid var(--line-2);
+  }
+  input::placeholder { color: var(--muted); }
+  form :global(.btn) { min-height: 46px; padding: 0 18px; cursor: pointer; }
+  @media print { .ask { display: none !important; } }
+</style>

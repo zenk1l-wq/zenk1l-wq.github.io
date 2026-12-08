@@ -1,0 +1,246 @@
+/*
+ * Global styles. Source of truth for tokens: ../../../DESIGN-DIRECTION.md
+ * Palette: Aurora. Type: "Flight log" (IBM Plex Mono headings, IBM Plex Sans body).
+ */
+
+/* Self-hosted fonts (latin subset only). No external font requests. */
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+
+@import "tailwindcss";
+
+/* ---------- Design tokens (plain CSS variables) ---------- */
+:root {
+  /* Colour: Aurora */
+  --space: #05070D;              /* page background */
+  --head: #DCD3FF;               /* headings, key text (lavender) */
+  --accent: #8EF0CF;             /* highlight, primary button, section numbers (aurora mint) */
+  --body: #A9A4C7;               /* body text */
+  --muted: #7E78A3;              /* labels, meta */
+  --accent-ink: #04140F;         /* text on mint */
+  --line: rgba(196, 215, 242, .12);   /* borders, tracks */
+  --line-2: rgba(196, 215, 242, .22); /* stronger borders */
+  --panel: rgba(196, 215, 242, .035); /* card fill */
+
+  /* Type: families */
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type: scale (major third on 17px) */
+  --text-label: 12.5px;
+  --text-small: 14.5px;
+  --text-body: 17px;
+  --text-lead: 20px;
+  --text-h3: 24px;
+  --text-h2: clamp(28px, 3.6vw, 50px);   /* mock-up: clamp(36px,4.6vw,64px) x .78 */
+  --text-h1: clamp(44px, 6.4vw, 97px);   /* mock-up: clamp(56px,8.2vw,124px) x .78 */
+
+  --leading-body: 1.65;
+  --leading-lead: 1.55;
+  --leading-h1: .98;
+
+  --tracking-head: -0.045em;
+  --tracking-label: 0.12em;
+
+  --measure: 62ch;
+}
+
+/* ---------- Tailwind theme tokens (map to the variables above) ---------- */
+@theme inline {
+  --color-space: var(--space);
+  --color-head: var(--head);
+  --color-accent: var(--accent);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-panel: var(--panel);
+
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans);
+
+  --text-label: var(--text-label);
+  --text-small: var(--text-small);
+  --text-body: var(--text-body);
+  --text-body--line-height: var(--leading-body);
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: var(--leading-lead);
+  --text-h3: var(--text-h3);
+  --text-h2: var(--text-h2);
+  --text-h1: var(--text-h1);
+  --text-h1--line-height: var(--leading-h1);
+
+  --tracking-head: var(--tracking-head);
+  --tracking-label: var(--tracking-label);
+}
+
+@utility max-w-measure {
+  max-width: var(--measure);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background: var(--space);
+    color: var(--body);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: var(--tracking-head);
+    color: var(--head);
+  }
+
+  h1 { font-size: var(--text-h1); line-height: var(--leading-h1); }
+  h2 { font-size: var(--text-h2); line-height: 1.1; }
+  h3 { font-size: var(--text-h3); line-height: 1.25; }
+
+  p { max-width: var(--measure); }
+
+  a { color: var(--accent); }
+}
+
+/* Label style: IBM Plex Mono 12.5px, uppercase, +0.12em tracking */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+/* ---------- Layout + shared components (step 5) ---------- */
+:root {
+  --pad: clamp(20px, 5vw, 72px);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body { margin: 0; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; height: auto; display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Safety net: stop any loop or slide a component forgot to guard. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .label b, .label strong { font-weight: 400; color: var(--accent); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 50px; padding: 0 24px; border-radius: 999px;
+    font: 600 16px/1 var(--font-sans); text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform .16s var(--ease-out), background-color .2s, border-color .2s, color .2s;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { color: var(--head); border-color: var(--line-2); }
+  @media (hover: hover) {
+    .btn:hover { transform: translateY(-2px); }
+    .btn-ghost:hover { border-color: var(--head); }
+  }
+  .btn:active { transform: scale(.97); }
+
+  .block { max-width: 1280px; margin: 0 auto; padding: clamp(88px, 12vw, 160px) var(--pad); }
+  .section-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: clamp(40px, 6vw, 72px); max-width: 44rem; }
+  .section-head p { font-size: var(--text-lead); line-height: var(--leading-lead); max-width: 52ch; margin: 0; }
+
+  .chip {
+    display: inline-block; font: 400 var(--text-label)/1.2 var(--font-mono);
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--body);
+  }
+
+  .stat b {
+    display: block; font: 500 28px/1.1 var(--font-mono); letter-spacing: -0.02em; color: var(--head); margin-bottom: 6px;
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+
+/* ---------- Canvases (step 6) ---------- */
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- Desert theme (DeepDrill page only) ----------
+   Dusk desert: warm dark sand, amber sunset. Same fonts and type scale as the main site.
+   All text pairs pass WCAG AA on --space (lowest: muted 5.8:1). */
+[data-theme="desert"] {
+  --space: #1A100B;              /* page background: dusk sand */
+  --head: #FBE3C0;               /* headings: pale sand */
+  --accent: #F2A65A;             /* sunset amber */
+  --body: #D8BE9F;               /* body text */
+  --muted: #A88A6C;              /* labels, meta */
+  --accent-ink: #2A1405;         /* text on amber */
+  --line: rgba(242, 200, 150, .14);
+  --line-2: rgba(242, 200, 150, .26);
+  --panel: rgba(242, 200, 150, .05);
+}
+
+/* ---------- Ward theme (BedBoard page only) ----------
+   Clean hospital daylight: white to pale blue, navy text, clinical blue accent.
+   Text pairs pass WCAG AA on --space (lowest: muted on #F4F9FE ~5.3:1). */
+[data-theme="ward"] {
+  color-scheme: light;
+  --space: #F4F9FE;              /* page background: ward white */
+  --head: #0F2747;               /* headings: deep navy */
+  --accent: #1A66C9;             /* clinical blue */
+  --body: #2F4A69;               /* body text */
+  --muted: #4F6A8A;              /* labels, meta */
+  --accent-ink: #FFFFFF;         /* text on blue */
+  --line: rgba(15, 39, 71, .12);
+  --line-2: rgba(15, 39, 71, .22);
+  --panel: rgba(255, 255, 255, .7);
+}
+/* Smoky buttons stay dark glass pills, so their label stays light on this page. */
+[data-theme="ward"] .btn.smoky { color: #F2F7FF; --tone: #8EF0CF; }
+
+/* ---------- Motion (step 7) ---------- */
+/* Scroll reveal: hidden only when the motion gate is on (JS running, motion allowed). */
+.js-motion [data-reveal] {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+  transition-delay: calc(var(--d, 0) * 80ms);
+}
+.js-motion [data-reveal].in { opacity: 1; transform: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Card-to-page morph: cross-document view transitions (browsers without support just change page). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

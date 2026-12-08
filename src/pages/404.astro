@@ -1,0 +1,37 @@
+---
+// GitHub Pages serves dist/404.html for any unknown path.
+import Base from '../layouts/Base.astro';
+import SmokyButton from '../components/SmokyButton.astro';
+---
+
+<Base title="Lost in space | Fareez Daniel" description="This page drifted out of orbit.">
+  <section class="lost">
+    <span class="label">Error 404 · signal lost</span>
+    <h1>This page drifted out of orbit.</h1>
+    <p class="lead">The link may be old, or the address has a typo.</p>
+    <div class="row">
+      <SmokyButton href="/" tone="mint">Back to home</SmokyButton>
+      <SmokyButton href="/#work" tone="violet" compact>See the work</SmokyButton>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    min-height: 70vh;
+    display: grid;
+    align-content: center;
+    gap: 20px;
+    max-width: 62ch;
+    margin: 0 auto;
+    padding: 120px 24px 80px;
+  }
+  .lost h1 {
+    font-size: var(--text-h2, clamp(28px, 3.6vw, 50px));
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

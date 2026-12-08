@@ -1,0 +1,278 @@
+---
+interface Props {
+  skills: { group: string; items: string[] }[];
+}
+const { skills } = Astro.props;
+
+// One colour per group. The same colour marks the group's tiles in the list and in the scroll morph.
+const groupColors = ['#8EF0CF', '#B9A7FF', '#F7B267', '#7CC8FF'];
+
+// Logo files live in /public/logos (Simple Icons / svgl, drawn as single-colour masks).
+// Items with no logo get a short monogram, or just a coloured dot.
+const logos: Record<string, string[]> = {
+  Python: ['python'],
+  TypeScript: ['typescript'],
+  Java: ['openjdk'],
+  'C++': ['cplusplus'],
+  R: ['r'],
+  LangChain: ['langchain'],
+  'scikit-learn': ['scikitlearn'],
+  NumPy: ['numpy'],
+  Pandas: ['pandas'],
+  FastAPI: ['fastapi'],
+  Pydantic: ['pydantic'],
+  'React.js': ['react'],
+  Vite: ['vite'],
+  'Microsoft Azure': ['azure'],
+  'LLM evaluation & workflows (OpenAI, Anthropic, Gemini tooling)': ['openai', 'anthropic', 'googlegemini'],
+};
+const monograms: Record<string, string> = { 'C#': 'C#', SQL: 'SQL', OutSystems: 'OS' };
+
+// Scroll morph tiles: every skill that has a logo (one tile per logo) or a monogram, in group order.
+const morph = skills.flatMap((s, g) => s.items.flatMap((item) =>
+  logos[item] ? logos[item].map((l) => ({ name: item, logo: l, mono: null as string | null, c: groupColors[g % groupColors.length] }))
+  : monograms[item] ? [{ name: item, logo: null as string | null, mono: monograms[item], c: groupColors[g % groupColors.length] }]
+  : []));
+---
+
+<section class="block" id="skills" aria-labelledby="skills-title">
+  <!-- Scroll morph: the logo ring sweeps into a curved row as the section scrolls (see scripts/skill-morph.ts). -->
+  <div class="morph" data-morph>
+    <div class="morph-stage">
+      <div class="section-head morph-head">
+        <span class="label"><b>04</b> · Skills</span>
+        <h2 id="skills-title">My toolkit, in orbit.</h2>
+        <p class="hint morph-hint" aria-hidden="true">Scroll to line up my skills</p>
+        <p class="hint morph-tip-hint" aria-hidden="true"><span class="on-hover">Hover over an icon to see the skill</span><span class="on-touch">Tap an icon to see the skill</span></p>
+      </div>
+      <div class="morph-tiles" aria-hidden="true">
+        {morph.map((t) => (
+          <span class="mt" style={`--c:${t.c}`} data-name={t.name}>
+            {t.logo ? <span class="logo" style={`--logo:url(/logos/${t.logo}.svg)`}></span> : <span class="mono">{t.mono}</span>}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="skills" data-skills>
+    <p class="hint pick" data-reveal>Languages, AI &amp; ML, LLMs, and web &amp; cloud. Tap a group to light it up.</p>
+
+    <div class="groups" data-reveal style="--d:1">
+      {skills.map((s, g) => (
+        <div class="grp" data-g={g} style={`--c:${groupColors[g % groupColors.length]}`}>
+          <h3 class="grp-title">
+            <button type="button" class="grp-btn" data-g={g} aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="grp-name">{s.group}</span>
+              <span class="count">{s.items.length}<span class="sr-only"> skills</span></span>
+            </button>
+          </h3>
+          <ul class="tiles">
+            {s.items.map((item) => (
+              <li class="tile" data-skill={item} data-g={g}>
+                {logos[item] ? (
+                  <span class="logos" aria-hidden="true">
+                    {logos[item].map((l) => <span class="logo" style={`--logo:url(/logos/${l}.svg)`}></span>)}
+                  </span>
+                ) : monograms[item] ? (
+                  <span class="mono" aria-hidden="true">{monograms[item]}</span>
+                ) : (
+                  <span class="dot" aria-hidden="true"></span>
+                )}
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  #skills { overflow-x: clip; } /* safety net: a moving tile can never cause sideways scroll */
+  .skills { display: grid; gap: 24px; }
+  .groups { display: grid; gap: 28px; }
+  @media (min-width: 861px) { .groups { grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 5vw, 80px); row-gap: 36px; } }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: var(--text-label, 13px); }
+  .pick { margin: 0; }
+
+  /* ---------- Scroll morph ---------- */
+  /* Default (no JS / reduced motion): heading, then the tiles as a plain wrapped row. */
+  .morph { margin-bottom: 48px; }
+  .morph-head { position: relative; z-index: 1; }
+  .morph-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .mt {
+    display: grid; place-items: center; width: var(--s, 52px); height: var(--s, 52px); flex: none; border-radius: 14px;
+    background: rgba(10, 14, 24, .78); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow: 0 0 18px -6px color-mix(in srgb, var(--c) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
+  .mt .logo { width: 46%; height: 46%; background: var(--c); }
+  .mt .mono { font-size: 11px; color: var(--c); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  /* Live (JS + motion): a tall track with a sticky stage; tiles are placed by the script. */
+  .morph[data-live] { height: 240svh; margin-bottom: 0; }
+  .morph[data-live] .morph-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .morph[data-live] .morph-head {
+    position: absolute; left: 50%; top: 50%; width: min(100% - 32px, 30rem); text-align: center;
+    transform: translate(-50%, calc(-50% - var(--p, 0) * 22svh));
+  }
+  .morph[data-live] .morph-hint { opacity: calc(1 - var(--p, 0) * 4); }
+  /* "Hover/tap an icon" hint: shown under the heading once the row has landed (always shown without the morph). */
+  .morph-tip-hint { color: var(--accent); }
+  .morph:not([data-live]) .morph-hint { display: none; } /* no morph: nothing to scroll */
+  .morph-tip-hint .on-touch { display: none; }
+  @media (hover: none) { .morph-tip-hint .on-hover { display: none; } .morph-tip-hint .on-touch { display: inline; } }
+  .morph[data-live] .morph-tip-hint { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: none; text-align: center; opacity: calc((var(--p, 0) - .8) * 5); }
+  .mt { cursor: help; }
+  .mt:hover, .mt.on { border-color: var(--c); box-shadow: 0 0 22px -2px color-mix(in srgb, var(--c) 70%, transparent); }
+  /* Skill name tooltip (one shared element, placed by the script above the hovered/tapped tile). */
+  :global(.mt-tip) {
+    position: fixed; z-index: 60; pointer-events: none; translate: -50% calc(-100% - 10px);
+    padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+    font: 500 12.5px/1.2 var(--font-mono); color: var(--head);
+    background: #0A0E18; border: 1px solid var(--tip-c, var(--line-2));
+    box-shadow: 0 6px 24px -8px color-mix(in srgb, var(--tip-c, #8EF0CF) 60%, transparent);
+    opacity: 0; transition: opacity .15s;
+  }
+  :global(.mt-tip.show) { opacity: 1; }
+  .morph[data-live] .morph-tiles { position: absolute; inset: 0; margin: 0; display: block; }
+  .morph[data-live] .mt { position: absolute; left: 50%; top: 50%; will-change: transform; }
+
+  /* ---------- Group headers (buttons) ---------- */
+  .grp-title { margin: 0 0 12px; font: inherit; }
+  .grp-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 12px 6px 10px; margin-left: -10px; border-radius: 999px;
+    background: none; border: 1px solid transparent; cursor: pointer;
+    font: 500 var(--text-label, 13px)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); transition: color .2s, border-color .2s, background-color .2s;
+  }
+  .grp-btn:hover, .grp-btn:focus-visible, .grp-btn[aria-pressed='true'] {
+    color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent);
+    background: color-mix(in srgb, var(--c) 8%, transparent);
+  }
+  .count {
+    min-width: 22px; padding: 2px 6px; border-radius: 999px; text-align: center;
+    font-size: 11px; letter-spacing: 0; color: var(--head); background: rgba(196, 215, 242, .08);
+  }
+  .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--c); }
+
+  /* ---------- Skill tiles ---------- */
+  .tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(10, 14, 24, .6); color: var(--head);
+    font-size: 14px; line-height: 1.3;
+    transition: border-color .2s, opacity .25s, background-color .2s, transform .2s;
+  }
+  .tile .dot { width: 6px; height: 6px; opacity: .7; }
+  .logos { display: inline-flex; gap: 5px; }
+  .logo {
+    width: 18px; height: 18px; flex: none; background: var(--muted);
+    -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+    transition: background-color .2s;
+  }
+  .mono {
+    font: 600 10px/1 var(--font-mono); color: var(--muted); letter-spacing: .02em;
+    padding: 3px 4px; border: 1px solid var(--line-2); border-radius: 4px; transition: color .2s, border-color .2s;
+  }
+  /* Lit = its group is active, or it is the hovered skill. */
+  .tile:hover, .tile.lit { border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, transparent); background: color-mix(in srgb, var(--c) 7%, #0A0E18); }
+  .tile:hover .logo, .tile.lit .logo { background: var(--c); }
+  .tile:hover .mono, .tile.lit .mono { color: var(--c); border-color: var(--c); }
+  .tile.hit { transform: translateY(-2px); border-color: var(--c); }
+  .skills.focus .grp.dim { opacity: .4; }
+  .grp { transition: opacity .25s; }
+
+</style>
+
+<script>
+  import { startSkillMorph } from '../../scripts/skill-morph';
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-skills]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+
+    const groups = [...root.querySelectorAll<HTMLElement>('.grp')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.grp-btn')];
+    const tiles = [...root.querySelectorAll<HTMLElement>('.tile')];
+
+    let pinned: string | null = null; // group picked by click/tap
+
+    // Light up one group (g) and/or one skill. Nothing given = back to the pinned group, or calm.
+    function show(g: string | null, skill: string | null = null) {
+      const active = g ?? pinned;
+      root!.classList.toggle('focus', active !== null || skill !== null);
+      groups.forEach((el) => el.classList.toggle('dim', active !== null && el.dataset.g !== active));
+      tiles.forEach((el) => {
+        el.classList.toggle('lit', el.dataset.g === active || el.dataset.skill === skill);
+        el.classList.toggle('hit', skill !== null && el.dataset.skill === skill);
+      });
+    }
+
+    buttons.forEach((b) => {
+      const g = b.dataset.g!;
+      b.addEventListener('click', () => {
+        pinned = pinned === g ? null : g;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.g === pinned)));
+        show(null);
+      });
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(g); });
+      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(null); });
+      b.addEventListener('focus', () => show(g));
+      b.addEventListener('blur', () => show(null));
+    });
+
+    // Hover a tile: it lights up in its group colour.
+    tiles.forEach((t) => {
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(null, t.dataset.skill!); });
+      t.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(null); });
+    });
+
+    const morph = document.querySelector<HTMLElement>('[data-morph]');
+    if (morph) {
+      startSkillMorph(morph);
+      setupTips(morph);
+    }
+  }
+  // Skill name tooltip for the morph tiles: mouse hover, or tap on touch screens.
+  function setupTips(morph: HTMLElement) {
+    const tip = document.createElement('div');
+    tip.className = 'mt-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tip);
+    let current: HTMLElement | null = null;
+    const place = () => {
+      if (!current) return;
+      const b = current.getBoundingClientRect();
+      tip.style.left = `${b.left + b.width / 2}px`;
+      tip.style.top = `${b.top}px`;
+    };
+    const show = (el: HTMLElement) => {
+      current?.classList.remove('on');
+      current = el;
+      el.classList.add('on');
+      tip.textContent = el.dataset.name ?? '';
+      tip.style.setProperty('--tip-c', getComputedStyle(el).getPropertyValue('--c'));
+      place();
+      tip.classList.add('show');
+      if (!raf) raf = requestAnimationFrame(follow);
+    };
+    const hide = () => { current?.classList.remove('on'); current = null; tip.classList.remove('show'); };
+    // Tiles keep moving while the ring turns: follow the tile each frame, only while the tip is shown.
+    let raf = 0;
+    const follow = () => { if (!current) { raf = 0; return; } place(); raf = requestAnimationFrame(follow); };
+    morph.querySelectorAll<HTMLElement>('.mt').forEach((el) => {
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(el); });
+      el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+      el.addEventListener('click', () => (current === el ? hide() : show(el)));
+    });
+    document.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest?.('.mt')) hide(); });
+  }
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>

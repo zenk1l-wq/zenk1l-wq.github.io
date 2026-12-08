@@ -1,0 +1,85 @@
+---
+const stops = [
+  {
+    when: 'Aug 2026',
+    title: 'DeepDrill: final year project',
+    org: 'Asia Pacific University',
+    points: [
+      'Built an AI that warns drilling crews early, before a problem in the well turns into stuck pipe.',
+      'It reads live sensor data from the rig and sorts each moment into 7 categories, from Normal to Stuck Pipe.',
+    ],
+  },
+  {
+    when: 'Jul – Nov 2025',
+    title: 'IT Operations & Software Dev Intern',
+    org: 'Infineon Technologies Malaysia',
+    points: [
+      'Built MyAvailability, a scheduling platform that replaced spreadsheet tracking.',
+      'Scheduling prep went from days to minutes. Led 2 handover workshops.',
+    ],
+  },
+  {
+    when: 'Sept 2023 – Aug 2026',
+    title: 'Bachelor in Computer Science (Honours) Specialized in Artificial Intelligence',
+    org: 'Asia Pacific University of Technology and Innovation (APU), Kuala Lumpur',
+    org2: 'Dual degree with De Montfort University, United Kingdom',
+    points: ['Machine learning, AI, data structures, databases, cloud computing.'],
+  },
+];
+---
+
+<section class="block" id="trajectory" aria-labelledby="trajectory-title">
+  <div class="section-head" data-reveal>
+    <span class="label"><b>02</b> · Trajectory</span>
+    <h2 id="trajectory-title">Where I've been so far.</h2>
+  </div>
+  <!-- Without JS or with reduced motion the line is fully drawn and every node is lit.
+       With motion, motion.ts fills each segment as you scroll and lights a node when its stop is reached. -->
+  <div class="trajectory" id="traj">
+    <ol>
+      {stops.map((s, i) => (
+        <li class="stop" data-reveal>
+          {i < stops.length - 1 && <span class="seg" aria-hidden="true"><span class="fill"></span></span>}
+          <i class="node" aria-hidden="true"></i>
+          <div class="label when">{s.when}</div>
+          <h3>{s.title}</h3>
+          <div class="org">{s.org}</div>
+          {s.org2 && <div class="org org2">{s.org2}</div>}
+          <ul>{s.points.map((pt) => <li>{pt}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .trajectory { --node-x: -44px; position: relative; padding-left: 44px; }
+  /* One segment per stop, from this node's centre to the next node's centre. */
+  .seg {
+    position: absolute; left: calc(var(--node-x) + 9px); top: 14px; bottom: -14px; width: 2px;
+    border-radius: 1px; background: var(--line-2); overflow: hidden;
+  }
+  .fill { position: absolute; inset: 0; background: var(--accent); transform-origin: top; }
+  :global(.js-motion) .fill { transform: scaleY(0); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .stop { position: relative; padding-bottom: 56px; max-width: 46rem; }
+  .stop:last-child { padding-bottom: 0; }
+  .node {
+    position: absolute; z-index: 1; left: var(--node-x); top: 4px; width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, var(--head), var(--accent) 45%, #0b1220 100%);
+    box-shadow: 0 0 0 6px var(--space);
+    transition: filter .5s var(--ease-out), transform .5s var(--ease-out);
+  }
+  /* Not reached yet: a dim grey node. */
+  :global(.js-motion) .stop:not(.lit) .node { filter: grayscale(1) brightness(.55); transform: scale(.8); }
+  .when { margin-bottom: 8px; }
+  h3 { font-size: 22px; line-height: 1.2; }
+  .org { color: var(--head); opacity: .8; margin-top: 4px; }
+  .org2 { margin-top: 2px; color: var(--body); opacity: 1; font-size: var(--text-small); }
+  ul { list-style: disc; margin: 14px 0 0; padding-left: 1.1em; }
+  ul li { margin-top: 6px; max-width: var(--measure); }
+  ul li::marker { color: var(--muted); }
+  @media (min-width: 861px) {
+    .trajectory { --node-x: -54px; padding-left: 64px; }
+  }
+</style>

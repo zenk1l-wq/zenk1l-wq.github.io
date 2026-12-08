@@ -1,0 +1,99 @@
+---
+interface Props {
+  firstName: string;
+  lastName: string;
+  role: string;
+  pitch: string;
+  location: string;
+}
+const { firstName, lastName, role, pitch, location } = Astro.props;
+import SmokyButton from '../SmokyButton.astro';
+---
+
+<!-- #orbit hosts the orbital canvas (step 6). With no JS, or before it starts, the static sun glow shows. -->
+<div class="hero-wrap" id="orbit">
+  <div class="sun" aria-hidden="true"></div>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="copy">
+      <span class="label">{location} <b>·</b> 2.19°N 102.25°E</span>
+      <h1 id="hero-title"><span>{firstName}</span><span class="alt">{lastName}</span></h1>
+      <p class="role">{role}</p>
+      <p class="pitch">{pitch}</p>
+      <div class="row">
+        <SmokyButton href="#work" data-path="explore">See what I built</SmokyButton>
+        <SmokyButton href="#signal" tone="violet" compact>Say hi</SmokyButton>
+      </div>
+      <!-- Choose-your-path (feature 6): the explore path is the scroll; the recruiter path is the 30-second page. -->
+      <p class="path">
+        <span class="label" data-path-label>In a hurry?</span>
+        <a href="/resume/" data-path="recruiter">Read the 30-second version <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+  <span class="label scroll-cue" aria-hidden="true">Scroll to leave orbit</span>
+</div>
+
+<script>
+  import { OrbitalBG } from '../../scripts/orbital-bg.js';
+
+  // Choose-your-path (feature 6): remember the pick for this visit (sessionStorage).
+  // Returning recruiters see "Back to" wording; nothing is forced, both paths stay open.
+  try {
+    document.querySelectorAll<HTMLElement>('[data-path]').forEach((el) =>
+      el.addEventListener('click', () => sessionStorage.setItem('path', el.dataset.path!)),
+    );
+    if (sessionStorage.getItem('path') === 'recruiter') {
+      const label = document.querySelector('[data-path-label]');
+      const link = document.querySelector('a[data-path="recruiter"]');
+      if (label) label.textContent = 'Welcome back.';
+      if (link) link.innerHTML = 'Back to the 30-second version <span aria-hidden="true">→</span>';
+    }
+  } catch { /* storage blocked: ignore */ }
+
+  const host = document.getElementById('orbit');
+  if (host) {
+    // Settings from the approved mock-up (component demo values). Phones: sun low, veil from the top.
+    const narrowQ = matchMedia('(max-width: 767px)');
+    const base = { background: '#05070D', scrimColor: [5, 7, 13] };
+    const opts = (narrow: boolean) =>
+      Object.assign({}, base, narrow
+        ? { focus: [0.5, 0.86], scrim: 'top', scrimStrength: 0.94, viewRadius: 2.1, lead: 0.05, glow: 0.5, starCount: 900 }
+        : { focus: [0.74, 0.42], scrim: 'left', scrimStrength: 0.92, viewRadius: 3.1, lead: 0.12, glow: 1 });
+    const orbit = OrbitalBG(host, opts(narrowQ.matches));
+    host.classList.add('has-canvas');
+    narrowQ.addEventListener('change', (e) => orbit.set(opts(e.matches)));
+  }
+</script>
+
+<style>
+  .hero-wrap { position: relative; isolation: isolate; overflow: hidden; background: var(--space); }
+  .sun {
+    position: absolute; z-index: 0; pointer-events: none;
+    left: 50%; top: 86%; width: 120vmax; height: 120vmax; translate: -50% -50%;
+    background:
+      radial-gradient(circle, rgba(255, 242, 204, .9) 0, rgba(255, 242, 204, .35) 1.2%, rgba(255, 214, 140, .08) 6%, transparent 22%),
+      radial-gradient(circle, rgba(142, 240, 207, .05), transparent 45%);
+  }
+  .hero-wrap.has-canvas .sun { display: none; }
+  .hero {
+    position: relative; z-index: 1; min-height: 92svh;
+    display: flex; align-items: flex-start;
+    padding: 112px var(--pad) 96px; max-width: 1440px; margin: 0 auto;
+  }
+  .copy { max-width: 36rem; }
+  h1 { margin: 18px 0 22px; }
+  h1 span { display: block; }
+  h1 .alt { color: var(--accent); }
+  .role { color: var(--head); font-weight: 500; font-size: var(--text-lead); margin: 0; }
+  .pitch { font-family: var(--font-mono); font-size: var(--text-lead); line-height: var(--leading-lead); max-width: 40ch; margin: 8px 0 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 22px 0 0; font-size: var(--text-small); }
+  .path a { color: var(--head); text-underline-offset: 4px; text-decoration-color: var(--line-2); }
+  @media (hover: hover) { .path a:hover { color: var(--accent); text-decoration-color: currentColor; } }
+  .scroll-cue { position: absolute; left: var(--pad); bottom: 28px; z-index: 1; }
+
+  @media (min-width: 768px) {
+    .hero { min-height: 100svh; align-items: center; padding: 96px var(--pad) 72px; }
+    .sun { left: 74%; top: 42%; }
+  }
+</style>

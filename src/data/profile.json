@@ -1,0 +1,92 @@
+[
+  {
+    "id": "main",
+    "name": "Fareez Daniel",
+    "role": "AI Solutions & AI Engineer",
+    "pitch": "Half engineer, half curious kid poking at new tech to see what it can really do.",
+    "location": "Melaka, Malaysia",
+    "lookingFor": "First full-time role in AI, automation or digital transformation",
+    "email": "fareezdanielrozaime@gmail.com",
+    "linkedin": "https://linkedin.com/in/fareezdanielrozaime",
+    "github": "https://github.com/zenk1l-wq",
+    "photo": null,
+    "resumeUrl": "/Fareez_Daniel_Rozaime_Resume.pdf",
+    "about": [
+      "I don't think AI is the answer to every problem. But I do think not understanding what technology can do limits how we see a problem.",
+      "I'm a Computer Science (AI) graduate who enjoys exploring how technology can turn difficult, repetitive or inefficient processes into something better. My approach is simple: understand the problem first, then find the technology that works best.",
+      "During my internship, I built an enterprise web application using OutSystems to automate a manual process that previously required days of preparation. What once took days could be handled within minutes.",
+      "That experience taught me that technology is ultimately about results, not just the effort behind building it.",
+      "Since then, I've continued exploring AI, automation, data and emerging technologies through projects. I developed an Upstream Oil & Gas Monitoring Platform, where I worked with machine learning and predictive modelling to address an industrial problem.",
+      "I genuinely like learning. The fast pace of emerging technologies keeps me curious about how new tools work, experimenting with them and testing them to their limits. AI especially keeps me curious, because a small change can completely change the result.",
+      "Now that I've completed my studies, I'm looking for my first full-time opportunity in AI, automation or digital transformation, where I can solve real business problems, create value and keep learning along the way.",
+      "If you're working on interesting problems where there might be a better way to do things, I'd be interested in connecting."
+    ],
+    "education": [
+      {
+        "degree": "BSc (Hons) Computer Science, Artificial Intelligence",
+        "dates": "Sept 2023 – Aug 2026",
+        "institutions": [
+          "Asia Pacific University of Technology and Innovation (APU), Kuala Lumpur",
+          "De Montfort University (DMU), UK (Dual Degree Programme)"
+        ],
+        "coursework": [
+          "Machine Learning",
+          "Artificial Intelligence",
+          "Data Structures & Algorithms",
+          "OOP",
+          "Database Systems",
+          "Cloud Computing"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "role": "IT Operations & Software Development Intern",
+        "company": "Infineon Technologies Malaysia",
+        "dates": "July 2025 – Nov 2025",
+        "points": [
+          "Architected and deployed \"MyAvailability\", an enterprise resource-scheduling platform that replaced manual spreadsheet tracking and automated shift-blocker management for Service Desk operations.",
+          "Built a modular backend of 3 OutSystems Service Modules (relational entities, server actions, validation logic for shift-policy compliance).",
+          "Built a real-time Employee Status Dashboard; led 2 knowledge-transfer workshops for Core IT teams for a zero-downtime production handover.",
+          "Automated end-to-end shift allocation: scheduling prep went from days to minutes."
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "group": "Languages",
+        "items": ["Python", "TypeScript", "Java", "C#", "C++", "R", "SQL"]
+      },
+      {
+        "group": "AI & ML",
+        "items": [
+          "Supervised & unsupervised learning",
+          "XGBoost",
+          "Random Forest",
+          "Decision Trees",
+          "Logistic/Linear Regression",
+          "K-Means",
+          "RAG",
+          "LangChain",
+          "scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Time-series modelling",
+          "Explainable AI"
+        ]
+      },
+      {
+        "group": "Generative AI & LLMs",
+        "items": [
+          "Structured prompt engineering",
+          "LLM evaluation & workflows (OpenAI, Anthropic, Gemini tooling)",
+          "Context optimisation"
+        ]
+      },
+      {
+        "group": "Web & Cloud",
+        "items": ["FastAPI", "Pydantic", "React.js", "Vite", "REST APIs", "OutSystems", "Microsoft Azure"]
+      }
+    ]
+  }
+]

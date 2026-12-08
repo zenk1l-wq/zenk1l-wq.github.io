@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<section class="block" id="work" aria-labelledby="work-title">
+  <div class="section-head" data-reveal>
+    <span class="label"><b>03</b> · Planets</span>
+    <h2 id="work-title">Things I've built.</h2>
+    <p>Each project is its own little world. Open one to land on it.</p>
+  </div>
+  <ul class="planets">
+    {projects.map((project, i) => <li data-reveal style={`--d:${i}`}><ProjectCard project={project} /></li>)}
+  </ul>
+</section>
+
+<style>
+  /* Two cards per row when there is room (440px each); an odd last card sits centred under the pair. */
+  #work { container-type: inline-size; }
+  .planets {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;
+  }
+  .planets > li { display: flex; flex: 0 0 100%; }
+  @media (min-width: 768px) { .planets { gap: 24px; } }
+  @container (min-width: 904px) { .planets > li { flex-basis: calc(50% - 12px); } }
+</style>

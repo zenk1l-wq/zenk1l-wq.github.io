@@ -1,0 +1,26 @@
+---
+interface Props { name: string; theme?: 'space' | 'desert' | 'ward' }
+const { name, theme = 'space' } = Astro.props;
+const tagline = theme === 'desert'
+  ? 'Built in Melaka · drilled through five layers of rock'
+  : theme === 'ward'
+    ? 'Built in Melaka · every free bed, in plain sight'
+    : 'Built in Melaka · orbit drawn from real J2000 elements';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <span class="label">© {year} {name}</span>
+  <span class="label">{tagline}</span>
+</footer>
+
+<style>
+  footer {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 28px var(--pad) 64px; border-top: 1px solid var(--line);
+  }
+  @media (min-width: 768px) {
+    footer { flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 96px; }
+  }
+</style>

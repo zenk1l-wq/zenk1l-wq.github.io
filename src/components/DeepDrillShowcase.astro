@@ -1,0 +1,101 @@
+---
+// DeepDrill "see it working" section: narrated demo video + two screenshots of the real platform.
+// Replaces the earlier illustrative slider demo.
+// TODO: add a captions track (public/media/deepdrill-demo.vtt) from the narration transcript.
+import { Image, getImage } from 'astro:assets';
+import login from '../assets/deepdrill/login.png';
+import live from '../assets/deepdrill/live-monitoring.png';
+
+const poster = await getImage({ src: login, width: 1280, format: 'webp' });
+
+const shots = [
+  {
+    src: live,
+    alt: 'DeepDrill live monitoring screen: replay controls, an animated wellbore risk view, a Normal prediction at 95.6% confidence, seven-class probability bars and real-time drilling parameters.',
+    caption: 'Live monitoring. WELL-13 replays row by row; the XGBoost model calls Normal at 95.6% across all seven classes.',
+  },
+  {
+    src: login,
+    alt: 'DeepDrill sign-in screen with the headline “See drilling risk before it becomes a failure.” and a prototype access form.',
+    caption: 'Entry screen of the research workspace: live risk monitoring, explainable AI evidence and operator advisories.',
+  },
+];
+const full = await Promise.all(shots.map((s) => getImage({ src: s.src, width: 1920, format: 'webp' })));
+---
+
+<section class="show" id="demo" aria-labelledby="demo-title" data-reveal>
+  <div class="head">
+    <span class="label"><b>See it working</b> · Demo</span>
+    <h2 id="demo-title">The real platform, start to finish.</h2>
+    <p class="sub">A 3-minute walkthrough with narration, then two screens up close.</p>
+  </div>
+
+  <figure class="frame video">
+    <video
+      controls
+      preload="metadata"
+      playsinline
+      width="1920"
+      height="1080"
+      poster={poster.src}
+      aria-describedby="video-cap"
+    >
+      <source src="/media/deepdrill-demo.mp4" type="video/mp4" />
+      <a href="/media/deepdrill-demo.mp4">Download the DeepDrill demo video (MP4, 33 MB)</a>
+    </video>
+    <figcaption id="video-cap">DeepDrill live demo · 2:55 · with narration</figcaption>
+  </figure>
+
+  <div class="shots">
+    {shots.map((s, i) => (
+      <figure class="frame">
+        <a href={full[i].src} target="_blank" rel="noopener" aria-label={`Open full-size screenshot: ${s.caption}`}>
+          <Image src={s.src} alt={s.alt} widths={[640, 960, 1280]} sizes="(min-width: 861px) 50vw, 100vw" loading="lazy" />
+        </a>
+        <figcaption>{s.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .show { margin: clamp(56px, 8vw, 96px) 0; display: grid; gap: 28px; }
+  .head { display: grid; gap: 12px; max-width: 44rem; }
+  .head h2 { font-size: var(--text-h2); line-height: 1.1; }
+  .sub { margin: 0; color: var(--body); }
+
+  .frame {
+    margin: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: var(--panel);
+    padding: clamp(8px, 1.2vw, 12px);
+    display: grid;
+    gap: 12px;
+  }
+  .frame video,
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #000;
+  }
+  .frame video { aspect-ratio: 16 / 9; }
+  figcaption {
+    padding: 0 6px 4px;
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .video figcaption { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: .04em; text-transform: uppercase; }
+
+  .shots { display: grid; gap: 20px; }
+  @media (min-width: 861px) { .shots { grid-template-columns: 1fr 1fr; gap: 28px; } }
+
+  .shots a { display: block; border-radius: 12px; overflow: hidden; }
+  .shots a :global(img) { transition: transform .4s var(--ease-out); }
+  @media (hover: hover) {
+    .shots a:hover :global(img) { transform: scale(1.02); }
+  }
+  .shots a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>

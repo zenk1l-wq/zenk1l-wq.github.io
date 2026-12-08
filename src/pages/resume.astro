@@ -1,0 +1,191 @@
+---
+// Resume / "30-second version": the owner's uploaded resume (public/Fareez_Daniel_Rozaime_Resume.pdf),
+// reproduced word for word and in the same structure. Do not reword it.
+// By the owner's choice this page shows the phone number and CGPA, as the PDF does (no photo).
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SmokyButton from '../components/SmokyButton.astro';
+
+const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Profile entry "main" missing');
+const p = profile.data;
+
+// Bullets: [bold lead, rest]. Text exactly as in the uploaded resume.
+type Bullet = [string, string];
+const experience: Bullet[] = [
+  ['Architected and deployed "MyAvailability"', ', an enterprise resource-scheduling platform that eliminated manual spreadsheet tracking and automated shift-blocker management across Service Desk operations.'],
+  ['Engineered', ' modular backend architecture comprising 3 OutSystems Service Modules, developing relational entities, server actions, and validation logic to enforce shift policy compliance.'],
+  ['Developed', ' an interactive real-time Employee Status Dashboard and <b>led</b> 2 technical knowledge-transfer workshops for Core IT teams to ensure zero-downtime production handover.'],
+  ['Automated', ' end-to-end shift allocation workflows, eliminating recurring administrative overhead across Service Desk leads and cutting weekly scheduling preparation time by digitizing roster conflict resolution.'],
+];
+const deepdrill: Bullet[] = [
+  ['Architected', ' an end-to-end industrial AI platform leveraging real-world oil & gas field telemetry to classify critical hole-cleaning conditions in real time.'],
+  ['Designed', ' an event-aware data ingestion pipeline and validation schema, mitigating temporal data leakage across sequential multivariate drilling sensor streams.'],
+  ['Developed', ' and tuned a 7-class supervised XGBoost classification model, diagnosing decision boundaries via precision-recall metrics, confusion matrix error analysis, and feature-level model interpretability mechanisms.'],
+  ['Executed', ' full system verification and user evaluation, achieving a 94.6% functional test pass rate and an overall User Acceptance Testing (UAT) score of 4.50 / 5.00.'],
+];
+const skills: [string, string][] = [
+  ['Programming Languages:', 'Python, TypeScript, Java, C#, C++, R, SQL.'],
+  ['AI & Machine Learning:', 'Supervised & Unsupervised Learning, Classification & Regression Models (XGBoost, Random Forest, Decision Trees, Logistic/Linear Regression), Clustering (K-Means), RAG, LangChain Scikit-Learn, NumPy, Pandas, Time-Series Modelling, Explainable AI.'],
+  ['Generative AI & LLMs:', 'Structured Prompt Engineering, LLM Evaluation & Workflows (OpenAI, Anthropic, Gemini Tooling), Context Optimization.'],
+  ['Web & Cloud Technologies:', 'FastAPI, Pydantic, React.js, Vite, RESTful APIs, OutSystems (Enterprise Low-Code), Microsoft Azure (Cloud Services).'],
+];
+---
+
+<Base title={`Resume | ${p.name}`} description={`30-second version: ${p.name}, ${p.role}, ${p.location}.`}>
+  <div class="page">
+    <div class="actions no-print">
+      <a class="back label" href="/"><span aria-hidden="true">←</span> Full story</a>
+      <div class="row">
+        <SmokyButton tone="mint" onclick="window.print()">Print / save as PDF</SmokyButton>
+        {p.resumeUrl && <SmokyButton href={p.resumeUrl} download tone="mint" class="cta-glow">Download Resume</SmokyButton>}
+      </div>
+    </div>
+
+    <article class="sheet">
+      <header>
+        <span class="label no-print">30-second version</span>
+        <h1>FAREEZ DANIEL BIN ROZAIME</h1>
+        <dl class="contact">
+          <div><dt>Address</dt><dd>: Melaka, Malaysia</dd></div>
+          <div><dt>Phone</dt><dd>: <a href="tel:+60102006455">+60 10-200 6455</a></dd></div>
+          <div><dt>Email</dt><dd>: <a href="mailto:fareezdanielrozaime@gmail.com">fareezdanielrozaime@gmail.com</a></dd></div>
+          <div><dt>LinkedIn</dt><dd>: <a href="https://linkedin.com/in/fareezdanielrozaime">linkedin.com/in/fareezdanielrozaime</a></dd></div>
+        </dl>
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <p>Computer Science graduate specializing in Artificial Intelligence with enterprise software engineering experience at Infineon Technologies and end-to-end industrial ML deployment. Proficient in Python, TypeScript, FastAPI, React, and relational databases, with proven expertise in supervised/unsupervised predictive modeling, feature engineering, and automated workflows.</p>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="item">
+          <div class="item-head"><h3>Bachelor of Computer Science with Honours in Artificial Intelligence</h3><span class="when">Sept 2023 – Aug 2026</span></div>
+          <p>Asia Pacific University of Technology and Innovation (APU), Kuala Lumpur.<br />De Montfort University (DMU), United Kingdom. (Dual Degree Programme)</p>
+          <ul>
+            <li><b>Relevant Coursework:</b> Machine Learning, Artificial Intelligence, Data Structures &amp; Algorithms, Object-Oriented Programming (OOP), Database Systems, Cloud Computing.</li>
+            <li><b>CGPA:</b> 3.45 (Predicted)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <div class="skills">
+          {skills.map(([k, v]) => <p><b>{k}</b> {v}</p>)}
+        </div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        <div class="item">
+          <div class="item-head"><h3>IT Operations &amp; Software Development Intern</h3><span class="when">July 2025 – Nov 2025</span></div>
+          <p>Infineon Technologies Malaysia</p>
+          <ul>{experience.map(([b, rest]) => <li><b>{b}</b><Fragment set:html={rest} /></li>)}</ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Project Experience</h2>
+        <div class="item">
+          <div class="item-head"><h3>DeepDrill – Upstream Oil &amp; Gas Drilling Monitoring Platform</h3><span class="when">Aug 2026</span></div>
+          <p>Final Year Project – Asia Pacific University (APU)</p>
+          <ul>{deepdrill.map(([b, rest]) => <li><b>{b}</b><Fragment set:html={rest} /></li>)}</ul>
+        </div>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 880px; margin: 0 auto; padding: 104px var(--pad) clamp(72px, 10vw, 120px); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .back { text-decoration: none; color: var(--muted); }
+  @media (hover: hover) { .back:hover { color: var(--accent); } }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  button.btn { cursor: pointer; }
+
+  /* Download Resume: the page's main call to action. Bright mint → sky → violet ring and a pulsing glow. */
+  .row :global(.cta-glow) {
+    font-weight: 600;
+    box-shadow:
+      0 0 0 1.5px #8EF0CF,
+      0 0 14px 2px rgba(142, 240, 207, .75),
+      0 0 38px 6px rgba(124, 200, 255, .45),
+      0 0 70px 14px rgba(185, 167, 255, .3);
+    animation: cta-pulse 2.6s ease-in-out infinite;
+    transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+  }
+  .row :global(.cta-glow), .row :global(.cta-glow.gl) {
+    background: linear-gradient(100deg, rgba(95, 227, 188, .42), rgba(124, 200, 255, .34) 55%, rgba(185, 167, 255, .48)), rgba(10, 14, 24, .7);
+  }
+  .row :global(.cta-glow .smoky-label) { color: #FFFFFF; }
+  .row :global(.cta-glow .smoky-label::before) { background: radial-gradient(closest-side, rgba(6, 8, 15, .55), rgba(6, 8, 15, .25) 60%, transparent); }
+  .row :global(.cta-glow .smoky-arrow) { background: #8EF0CF; color: #05070D; }
+  @media (hover: hover) {
+    .row :global(.cta-glow:hover) {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow:
+        0 0 0 2px #B8FFE6,
+        0 0 20px 4px rgba(142, 240, 207, .95),
+        0 0 52px 10px rgba(124, 200, 255, .6),
+        0 0 90px 20px rgba(185, 167, 255, .45);
+    }
+  }
+  .row :global(.cta-glow:focus-visible) { outline: 2px solid #B8FFE6; outline-offset: 4px; }
+  @keyframes cta-pulse {
+    50% {
+      box-shadow:
+        0 0 0 1.5px #B8FFE6,
+        0 0 22px 4px rgba(142, 240, 207, .95),
+        0 0 54px 10px rgba(124, 200, 255, .6),
+        0 0 96px 22px rgba(185, 167, 255, .42);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row :global(.cta-glow) { animation: none; transition: none; }
+  }
+
+  .sheet { border: 1px solid var(--line); border-radius: 24px; background: var(--panel); padding: clamp(22px, 5vw, 48px); display: grid; gap: 36px; }
+  header { display: grid; gap: 12px; }
+  h1 { font-size: clamp(28px, 4.4vw, 48px); line-height: 1.05; }
+  .contact { margin: 4px 0 0; display: grid; gap: 4px; }
+  .contact div { display: grid; grid-template-columns: 6.5em 1fr; }
+  .contact dt { font-weight: 600; color: var(--head); }
+  .contact dd { margin: 0; overflow-wrap: anywhere; }
+  .contact a { color: var(--body); }
+  section { display: grid; gap: 14px; }
+  section > h2 {
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    font: 400 var(--text-label)/1.2 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted);
+  }
+  b { font-weight: 600; color: var(--head); }
+  .item { display: grid; gap: 8px; }
+  .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; }
+  h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.02em; }
+  .when { font: 400 var(--text-small) var(--font-mono); color: var(--muted); }
+  p { margin: 0; }
+  ul { list-style: disc; margin: 0; padding-left: 1.1em; }
+  li { margin-top: 4px; }
+  li::marker { color: var(--muted); }
+  .skills { display: grid; gap: 8px; }
+
+  /* ---------- Print: plain black on white, one clean sheet ---------- */
+  @media print {
+    @page { margin: 14mm 14mm; }
+    :global(html), :global(body) { background: #fff !important; color: #111 !important; font-size: 10.5pt; line-height: 1.45; }
+    :global(.top), :global(footer), :global(.skip-link), :global(#stars), .no-print { display: none !important; }
+    .page { padding: 0; max-width: none; }
+    .sheet { border: 0; padding: 0; background: none; gap: 14pt; border-radius: 0; }
+    h1, h3, b, .contact dt { color: #000 !important; }
+    section > h2 { color: #000 !important; }
+    h1 { font-size: 24pt; }
+    h3 { font-size: 11pt; }
+    .when, li::marker { color: #444 !important; }
+    section > h2 { border-color: #ccc; }
+    a { color: #111 !important; text-decoration: none; }
+    .item, section { break-inside: avoid; }
+  }
+</style>

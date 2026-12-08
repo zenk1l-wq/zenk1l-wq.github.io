@@ -1,0 +1,39 @@
+---
+interface Props { email: string; linkedin: string; github: string }
+const { email, linkedin, github } = Astro.props;
+import SmokyButton from '../SmokyButton.astro';
+---
+
+<div class="signal-wrap" id="signal">
+  <canvas id="constellation" aria-hidden="true"></canvas>
+  <section class="signal" data-reveal aria-labelledby="signal-title">
+    <span class="label"><b>05</b> · Signal</span>
+    <h2 id="signal-title">Send a signal.</h2>
+    <p>Working on something where there might be a better way? I'd like to hear about it.</p>
+    <div class="row">
+      <SmokyButton href={`mailto:${email}`} tone="mint" icon="mail">Email me</SmokyButton>
+      <SmokyButton href={linkedin} rel="me noopener" target="_blank" tone="sky" icon="linkedin" compact>LinkedIn</SmokyButton>
+      <SmokyButton href={github} rel="me noopener" target="_blank" tone="violet" icon="github" compact>GitHub</SmokyButton>
+    </div>
+    <p class="addr label">{email}</p>
+  </section>
+</div>
+
+<script>
+  import { startConstellation } from '../../scripts/constellation';
+  const wrap = document.getElementById('signal');
+  const canvas = document.getElementById('constellation');
+  if (wrap && canvas instanceof HTMLCanvasElement) startConstellation(wrap, canvas);
+</script>
+
+<style>
+  #constellation { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .signal-wrap { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+  .signal { position: relative; text-align: center; max-width: 52rem; margin: 0 auto; padding: clamp(96px, 14vw, 180px) var(--pad); }
+  h2 { font-size: clamp(34px, 5vw, 75px); line-height: 1.05; margin: 16px 0 18px; }
+  p { font-size: var(--text-lead); line-height: var(--leading-lead); max-width: 44ch; margin: 0 auto; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+  .row :global(.btn) { flex: 1 1 auto; }
+  .addr { margin-top: 24px; text-transform: none; letter-spacing: .02em; font-size: var(--text-small); overflow-wrap: anywhere; }
+  @media (min-width: 480px) { .row :global(.btn) { flex: 0 0 auto; } }
+</style>
